@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-giJF6kkoqNQ00vy+HMDP7azOuL0xtbfIcaT9wjKHr8RbDVddVHyTfAAsrekwKmP1" crossorigin="anonymous">
+  <link href='https://unpkg.com/boxicons@2.0.7/css/boxicons.min.css' rel='stylesheet'>
+  <!-- BOOTSTRAP -->
+  
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.10.20/css/dataTables.bootstrap4.min.css">
+
+  <%- include('partes/header.ejs') %>
+    <title>CLIENTE</title>
+    <style>
+      /* Estilo pastel personalizado para CLIENTES */
+      .table.pastel-clientes {
+        border-radius: 12px;
+        overflow: hidden;
+        background-color: #ffffff;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        color: #000;
+        /* letras negras */
+      }
+
+      /* Encabezado con gradiente celeste-violeta */
+      .table.pastel-clientes thead tr:first-child {
+        background: linear-gradient(to right, #c2e9fb, #a1c4fd);
+        color: #000;
+      }
+
+      /* Titulos */
+      .table.pastel-clientes thead th {
+        padding: 12px;
+        font-size: 0.9rem;
+        vertical-align: middle;
+        border: none;
+        text-transform: uppercase;
+      }
+
+      /* Campos de búsqueda (incluyendo ID) */
+      .table.pastel-clientes thead tr.filters input {
+        width: 100%;
+        border: 2px solid #6c63ff;
+        background-color: #e6e6ff;
+        color: #000;
+        font-weight: 500;
+        text-align: center;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        padding: 4px 6px;
+        transition: border 0.2s ease, background-color 0.2s ease;
+      }
+
+      .table.pastel-clientes thead tr.filters input:focus {
+        outline: none;
+        border-color: #4a47a3;
+        background-color: #dcdcff;
+      }
+
+      /* Celdas del cuerpo */
+      .table.pastel-clientes tbody td {
+        padding: 10px;
+        font-size: 0.95rem;
+        vertical-align: middle;
+        border: none;
+        color: #000;
+        transition: background-color 0.2s ease, color 0.2s ease;
+      }
+
+      /* Filas alternadas */
+      .table.pastel-clientes tbody tr:nth-child(odd) {
+        background-color: #f0f8ff;
+      }
+
+      .table.pastel-clientes tbody tr:nth-child(even) {
+        background-color: #ffffff;
+      }
+
+      /* Hover */
+      .table.pastel-clientes tbody tr:hover {
+        background-color: #c6f6d5;
+        color: #000;
+      }
+
+      /* Botones */
+      .btn-outline-info:hover {
+        background-color: #cce5ff;
+        border-color: #cce5ff;
+      }
+
+      .btn-outline-danger:hover {
+        background-color: #f8d7da;
+        border-color: #f8d7da;
+      }
+
+      /* Campo ID más angosto */
+      .col-id {
+        width: 60px;
+        min-width: 60px;
+        max-width: 60px;
+        white-space: nowrap;
+      }
+    </style>
+
+
+</head>
+
+<body>
+  <div id="menu">
+    <%- include('partes/navegacion.ejs') %>
+  </div>
+  <main>
+    <div class="row">
+      <div class="col-md-12 text-center">
+        <div class="card h-100"></div>
+        <div id="titulo-container" style="padding-top: 5px; padding-right: 0px;">
+          <div id="titulo" style="color: black;">CLIENTES</div>
+        </div>
+      </div>
+    </div>
+    <div eblclass="container">
+
+
+      <!-- Boton agregar cliente -->
+      <button type="button" class="btn btn-outline-secondary  mt-4" style="font-size: 2rem;" data-bs-toggle="modal"
+        data-bs-target="#agregarCliente" id="botonAgregarStock" title="Agregar Cliente">
+        <i class='bx bxs-user-plus' undefined></i>
+      </button>
+      <%- include('partes/modalAgregarCliente.ejs') %>
+
+        <table class="table pastel-clientes table-bordered text-center mt-4" id="tabla">
+          <thead>
+            <tr>
+              <th class="p-1 col-id">ID</th>
+              <th class="p-1">NOMBRE</th>
+              <th class="p-1">DOMICILIO</th>
+              <th class="p-1">LOCALIDAD</th>
+              <th class="p-1">TELÉFONO</th>
+              <th class="p-1">CUIT</th>
+              <th class="p-1">CONTACTO</th>
+              <th class="p-1">OBSERVACIÓN</th>
+              <th class="p-1 col-acciones">ACCIONES</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% clientes.forEach((cliente)=> { %>
+              <tr>
+                <td class="p-1 col-id">
+                  <%= cliente.numclie %>
+                </td>
+                <td class="p-1">
+                  <%= cliente.nomclie %>
+                </td>
+                <td class="p-1">
+                  <%= cliente.domclie %>
+                </td>
+                <td class="p-1">
+                  <%= cliente.locclie %>
+                </td>
+                <td class="p-1">
+                  <%= cliente.telclie %>
+                </td>
+                <td class="p-1">
+                  <%= cliente.cuiclie %>
+                </td>
+                <td class="p-1">
+                  <%= cliente.maiclie %>
+                </td>
+                <td class="p-1">
+                  <%= cliente.obsclie %>
+                </td>
+                <td class="p-1 col-acciones">
+  <div class="btn-group">
+    <button type="button" class="btn btn-outline-dark dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+      <i class='bx bx-dots-horizontal-rounded'></i>
+    </button>
+    <ul class="dropdown-menu">
+      <li>
+        <a class="dropdown-item d-flex align-items-center text-dark"
+           href="#"
+           data-bs-toggle="modal"
+           data-bs-target="#editarCliente<%= cliente.numclie %>">
+          <i class='bx bx-edit me-2' style="color:#6c757d"></i> Editar
+        </a>
+      </li>
+      <li>
+        <a class="dropdown-item d-flex align-items-center text-danger"
+           href="#"
+           data-bs-toggle="modal"
+           data-bs-target="#eliminarCliente<%= cliente.numclie %>">
+          <i class='bx bxs-trash me-2'></i> Eliminar
+        </a>
+      </li>
+    </ul>
+  </div>
+</td>
+
+              </tr>
+              <%- include('partes/modalEditarCliente.ejs', { id: cliente.numclie, datos: cliente, iva: situacionesIVA })
+                %>
+                <%- include('partes/modalEliminarCliente.ejs', { id: cliente.numclie, datos: cliente }) %>
+                  <% }) %>
+          </tbody>
+        </table>
+
+    </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-ygbV9kiqUc6oa4msXn9868pTtWMgiQaeYH7/t7LECLbyPA2x65Kgf80OJFdroafW"
+    crossorigin="anonymous"></script>
+  <!-- JQUERY -->
+  <script src="https://code.jquery.com/jquery-3.4.1.js" integrity="sha256-WpOohJOqMqqyKL9FccASB9O0KwACQJpFTUBLTYOVvVU="
+    crossorigin="anonymous"></script>
+  <!-- <script src="https://cdn.datatables.net/fixedheader/3.1.6/js/dataTables.fixedHeader.min.js"></script> -->
+  <!-- DATATABLES -->
+  <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+  <!-- BOOTSTRAP -->
+  <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js"></script>
+
+
+
+
+  <script>
+    $(document).ready(function () {
+      // Clona la fila del encabezado y genera los filtros
+      $('#tabla thead tr').clone(true).addClass('filters').appendTo('#tabla thead');
+
+      var table = $('#tabla').DataTable({
+        orderCellsTop: true,
+        fixedHeader: true,
+        responsive: true,
+        initComplete: function () {
+          var api = this.api();
+
+          api.columns().eq(0).each(function (colIdx) {
+            var cell = $('.filters th').eq(colIdx);
+            if (colIdx < 8) { // sólo columnas filtrables (excluye "acciones")
+              $(cell).html('<input type="text" placeholder="Buscar" />');
+              $('input', cell).on('keyup change clear', function () {
+                if (api.column(colIdx).search() !== this.value) {
+                  api.column(colIdx).search(this.value).draw();
+                }
+              });
+            } else {
+              $(cell).html(''); // No agregar input a "Acciones"
+            }
+          });
+        },
+        language: {
+          processing: "Tratamiento en curso...",
+          search: "Buscar&nbsp;:",
+          lengthMenu: "Visualizar _MENU_",
+          info: "_START_ a _END_ -- Total: _TOTAL_ items",
+          infoEmpty: "No existen datos.",
+          infoFiltered: "(filtrado de _MAX_ elementos en total)",
+          loadingRecords: "Cargando...",
+          zeroRecords: "No se encontraron datos con tu búsqueda",
+          emptyTable: "No hay datos disponibles en la tabla.",
+          paginate: {
+            first: "Primero",
+            previous: "Anterior",
+            next: "Siguiente",
+            last: "Último"
+          },
+        },
+        lengthMenu: [[5, 10, 25, -1], [5, 10, 25, "Mostrar todo"]],
+        columnDefs: [
+          { targets: -1, orderable: false }
+        ],
+        scrollY: 400,
+        scrollX: true
+      });
+    });
+  </script>
+
+<% if (typeof showDup !== 'undefined' && showDup) { %>
+  <!-- Modal Advertencia de Duplicado -->
+  <div class="modal fade" id="duplicateWarningModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content shadow">
+        <div class="modal-header bg-warning">
+          <h5 class="modal-title fw-bold">Advertencia de duplicado</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-3 fw-semibold">
+            <% if (dupNombre && dupCuit) { %>
+              Nombre y CUIT repetidos. ¿Deseás continuar de todos modos?
+            <% } else if (dupNombre) { %>
+              Nombre repetido. ¿Deseás continuar de todos modos?
+            <% } else if (dupCuit) { %>
+              CUIT repetido. ¿Deseás continuar de todos modos?
+            <% } %>
+          </p>
+
+          <div class="table-responsive">
+            <table class="table table-sm align-middle">
+              <thead>
+                <tr><th>ID</th><th>Nombre</th><th>CUIT</th><th>Localidad</th></tr>
+              </thead>
+              <tbody>
+                <% (matches || []).forEach(m => { %>
+                  <tr>
+                    <td><%= m.id %></td>
+                    <td><%= m.nomclie %></td>
+                    <td><%= m.cuiclie || '' %></td>
+                    <td><%= m.locclie || '' %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Form para CONTINUAR (reintenta el POST con force=true) -->
+          <form method="post" action="<%= rutaGuardar || '/saveClientes-2' %>" id="frmDupContinue">
+            <input type="hidden" name="force" value="true">
+            <input type="hidden" name="nomclie" value="<%= original?.nomclie || '' %>">
+            <input type="hidden" name="domclie" value="<%= original?.domclie || '' %>">
+            <input type="hidden" name="locclie" value="<%= original?.locclie || '' %>">
+            <input type="hidden" name="telclie" value="<%= original?.telclie || '' %>">
+            <input type="hidden" name="sitclie" value="<%= original?.sitclie || '' %>">
+            <input type="hidden" name="cuiclie" value="<%= original?.cuiclie || '' %>">
+            <input type="hidden" name="maiclie" value="<%= original?.maiclie || '' %>">
+            <input type="hidden" name="obsclie" value="<%= original?.obsclie || '' %>">
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" form="frmDupContinue" class="btn btn-primary">Continuar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Abre automáticamente el modal cuando el backend detectó duplicado
+    document.addEventListener('DOMContentLoaded', function(){
+      var dupEl = document.getElementById('duplicateWarningModal');
+      if (dupEl) new bootstrap.Modal(dupEl).show();
+    });
+  </script>
+<% } %>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Modal "Agregar Cliente" (Bootstrap 5)
+    const modalAdd = document.getElementById('agregarCliente');
+    if (!modalAdd) return;
+
+    modalAdd.addEventListener('shown.bs.modal', function () {
+      // 1) Si tu primer input tiene ID, usarlo (recomendado):
+      const preferido = modalAdd.querySelector('#nomclie'); // AJUSTAR si tu input se llama distinto
+      // 2) Si no, agarrar el primer campo editable visible del modal:
+      const primeroVisible = modalAdd.querySelector(
+        'input:not([type=hidden]):not([disabled]):not([readonly]):not([tabindex="-1"]), ' +
+        'textarea:not([disabled]):not([readonly]), ' +
+        'select:not([disabled])'
+      );
+
+      // Usamos un "tick" para asegurar que ya esté pintado
+      requestAnimationFrame(() => {
+        const el = preferido || primeroVisible;
+        if (el) {
+          el.focus();
+          if (typeof el.select === 'function') el.select(); // opcional: selecciona el contenido
+        }
+      });
+    });
+  });
+</script>
+
+
+
+</body>
+
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENVÍOS</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- DataTables Bootstrap 5 -->
+  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+  <!-- Boxicons -->
+  <link href="https://unpkg.com/boxicons@2.0.7/css/boxicons.min.css" rel="stylesheet" />
+
+  <style>
+    #tablaEnvios tbody tr {
+      transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+
+    #tablaEnvios tbody tr:hover {
+      background-color: #dbc1c1;
+      /* efecto hover */
+    }
+
+    .fila-finalizada {
+      background-color: #90d4a0 !important;
+      /* verde pastel */
+    }
+
+    .bg-success-subtle {
+      background-color: #6cca82 !important;
+    }
+
+    .bg-danger-subtle {
+      background-color: #cd767d !important;
+    }
+
+    .bg-secondary-subtle {
+      background-color: #e2e3e5 !important;
+    }
+  </style>
+
+  <%- include('partes/header.ejs') %>
+</head>
+
+<body>
+  <div id="menu">
+    <%- include('partes/navegacion.ejs') %>
+  </div>
+
+  <main>
+    <div class="row">
+      <div class="col-md-12 text-center">
+        <div class="card h-100"></div>
+        <div id="titulo-container" style="padding-top: 5px; padding-right: 0px;">
+          <div id="titulo" style="color: black;">ENVÍOS</div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Botón crear envío -->
+    <button onclick="window.location.href='/cargarenvionuevo'" class="btn btn-primary mb-3" title="Crear nuevo envío">
+      Nuevo envío
+    </button>
+      <button onclick="window.location.href='/cargarretiro'" class="btn btn-warning mb-3" title="Registrar retiro">
+        Retiro
+      </button>
+
+    <!-- Tabla envíos -->
+    <div eblclass="container">
+      <table id="tablaEnvios" class="table table-striped table-bordered table-hover align-middle">
+        <thead class="table-dark">
+          <tr>
+            <th>HOJA DE RUTA</th>
+            <th>FECHA</th>
+            <th>ORIGEN</th>
+            <th>DESTINO</th>
+            <th>CONDUCTOR</th>
+            <th>MÓVIL</th>
+            <th>TOTAL($)</th>
+            <th>DETALLE</th>
+          </tr>
+          <tr>
+            <th><input type="text" class="form-control form-control-sm" placeholder="ID"></th>
+            <th><input type="text" class="form-control form-control-sm" placeholder="Buscar fecha"></th>
+            <th><input type="text" class="form-control form-control-sm" placeholder="Buscar origen"></th>
+            <th><input type="text" class="form-control form-control-sm" placeholder="Buscar destino"></th>
+            <th><input type="text" class="form-control form-control-sm" placeholder="Buscar conductor"></th>
+            <th><input type="text" class="form-control form-control-sm" placeholder="Buscar móvil"></th>
+            <th><input type="text" class="form-control form-control-sm" placeholder="Buscar total"></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% envios.forEach(envio=> { %>
+            <tr class="<%= envio.finalizada === 1 ? 'fila-finalizada' : '' %>">
+              <td>
+                <%= envio.id %>
+              </td>
+              <td>
+                <%= envio.fecha %>
+              </td>
+              <td>
+                <%= envio.nombre_origen %>
+              </td>
+              <td>
+                <%= envio.nombre_destino %>
+              </td>
+              <td>
+                <%= envio.nomchof %>
+              </td>
+              <td>
+                <%= envio.patmovil %>
+              </td>
+              <td>$<%= envio.total_valor.toLocaleString('es-AR') %>
+              </td>
+              <td>
+                <div class="btn-group">
+                  <button type="button" class="btn btn-info btn-sm" data-bs-toggle="modal"
+                    data-bs-target="#verHojaRuta<%= envio.id %>" title="Ver hoja de ruta">
+                    <i class='bx bx-show bx-sm'></i>
+                  </button>
+                  <button type="button" class="btn btn-info btn-sm dropdown-toggle dropdown-toggle-split"
+                    data-bs-toggle="dropdown" title="Opciones adicionales"></button>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <a class="dropdown-item" href="/descargar/<%= envio.id %>" title="Hoja de ruta en PDF">
+                        <i class='bx bx-download'></i> Descargar
+                      </a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="/editar-envio/<%= envio.id %>">
+                        <i class='bx bx-edit'></i> Editar
+                      </a>
+                    </li>
+                    <li>
+                      <button type="button" class="dropdown-item text-success btn-finalizar-envio"
+                        data-id="<%= envio.id %>" data-finalizada="<%= envio.finalizada %>" title="Finalizar/Reabrir envío">
+                        <i class='bx bx-check-circle'></i>
+                        <%= envio.finalizada===1 ? 'Reabrir' : 'Finalizar' %>
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+            <%- include('partes/modalHojaRuta.ejs', { id: envio.id, datos: envio }) %>
+              <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+
+
+  <!-- JS -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+
+<!-- Formatear fecha de la tabla -->
+  <script>
+    function formatearFechaTabla(fechaTexto) {
+      if (!fechaTexto) return '-';
+      const fecha = new Date(fechaTexto);
+      if (isNaN(fecha)) return '-';
+      return fecha.toLocaleString('es-AR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+  </script>
+  <!-- Configuracion de tablas. Boton finalizar/reabrir -->
+  <script>
+    $(document).ready(function () {
+      const table = $('#tablaEnvios').DataTable({
+        orderCellsTop: true,
+        fixedHeader: true,
+        responsive: true,
+        columnDefs: [
+          {
+            targets: 1, // Columna FECHA (segunda columna)
+            render: function (data) {
+              return formatearFechaTabla(data);
+            }
+          },
+          { targets: [7], orderable: false }
+        ],
+        language: {
+          search: "Buscar:",
+          lengthMenu: "Mostrar _MENU_ registros",
+          info: "_START_ a _END_ de _TOTAL_ envíos",
+          zeroRecords: "No hay datos",
+          paginate: { first: "Primero", last: "Último", next: "Siguiente", previous: "Anterior" }
+        }
+      });
+
+      // Filtro por columnas
+      $('#tablaEnvios thead input').on('keyup change', function () {
+        let colIndex = $(this).closest('th').index();
+        table.column(colIndex).search(this.value).draw();
+      });
+
+      // Finalizar/Reabrir
+      $(document).on('click', '.btn-finalizar-envio', function () {
+        const $btn = $(this);
+        const id = $btn.data('id');
+        let finalizada = $btn.data('finalizada') === 1 ? 0 : 1;
+        const $fila = $btn.closest('tr');
+
+        fetch('/envios/finalizar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idEnvio: id, finalizada })
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (data.success) {
+              $btn.data('finalizada', finalizada);
+              $btn.html(`<i class='bx bx-check-circle'></i> ${finalizada === 1 ? 'Reabrir' : 'Finalizar'}`);
+              $fila.toggleClass('fila-finalizada', finalizada === 1);
+            }
+          });
+      });
+    });
+  </script>
+
+ <!-- Scripts aceptar/rechazar cada carga -->
+<script>
+  // ✅ Recibir
+  $(document).on('click', '.btn-recibir', function () {
+    const idCarga = $(this).data('id');
+    const destino = $(this).data('destino');
+    const origen = $(this).data('origen');
+    const $item = $(this).closest('.accordion-item');
+
+    fetch('/api/carga/recibir', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idCarga, destinoId: destino, origenId: origen, recibido: true })
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          $item.removeClass('bg-danger-subtle bg-secondary-subtle').addClass('bg-success-subtle');
+        }
+      });
+  });
+
+  // 🗑️ Rechazar
+  $(document).on('click', '.btn-no-recibido', function () {
+    const idCarga = $(this).data('id');
+    const origen = $(this).data('origen');
+    const $item = $(this).closest('.accordion-item');
+
+    fetch('/api/carga/recibir', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idCarga, origenId: origen, recibido: false })
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          $item.removeClass('bg-success-subtle bg-secondary-subtle').addClass('bg-danger-subtle');
+        }
+      });
+  });
+
+  // ✅ Actualizar TOTAL en tiempo real
+  $(document).on('click', '.btn-recibir, .btn-no-recibido', function () {
+    const $btn = $(this);
+    const $item = $btn.closest('.accordion-item');
+    const $modal = $btn.closest('.modal-content');
+
+    const $totalEl = $modal.find('.row .col-md-4 strong:contains("TOTAL")').parent();
+    let totalTexto = $totalEl.text().replace(/[^\d]/g, '');
+    let total = parseFloat(totalTexto) || 0;
+
+    const valorTexto = $item.find('p:contains("Valor declarado:")').text().replace(/[^\d]/g, '');
+    const valor = parseFloat(valorTexto) || 0;
+
+    if ($btn.hasClass('btn-no-recibido')) {
+      total -= valor; // Rechazar: restamos
+    } else {
+      // Si estaba roja (rechazada) y ahora es recibida → sumamos de nuevo
+      if ($item.hasClass('bg-danger-subtle')) {
+        total += valor;
+      }
+    }
+
+    if (total < 0) total = 0;
+
+    $totalEl.html(`<strong>TOTAL:</strong> $${total.toLocaleString('es-AR')}`);
+  });
+</script>
+
+
+</body>
+
+</html>

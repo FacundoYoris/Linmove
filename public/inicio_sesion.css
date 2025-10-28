@@ -1,0 +1,41 @@
+/* Reset básico */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f9; /* Fondo claro */
+    height: 100vh; /* Ocupa toda la altura de la pantalla */
+    display: flex;
+    justify-content: center; /* Centra horizontalmente */
+    align-items: center; /* Centra verticalmente */
+}
+
+main {
+    width: 100%; /* Ocupa el ancho completo */
+    max-width: 400px; /* Ancho máximo del contenedor */
+    padding: 20px;
+}
+
+.contenedor {
+    background-color: #ffffff; /* Fondo blanco */
+    border-radius: 10px; /* Bordes redondeados */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Sombra ligera */
+    padding: 20px;
+    text-align: center; /* Alineación centrada */
+}
+
+/* Diseño responsive para pantallas pequeñas */
+@media (max-width: 768px) {
+    main {
+        max-width: 90%; /* Reduce el ancho máximo en pantallas pequeñas */
+        padding: 10px;
+    }
+
+    .contenedor {
+        padding: 15px;
+    }
+}

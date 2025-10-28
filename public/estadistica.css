@@ -1,0 +1,453 @@
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
+
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Source Sans 3', sans-serif;
+    text-decoration: none;
+}
+a{
+    text-decoration: none;
+}
+a:hover{
+    text-decoration: none;
+    color: white;
+}
+header{
+    width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: #fff;
+}
+#titulo {
+    text-align: center;  /* Centra el contenido dentro del contenedor */
+    font-size: 30px;
+    margin-bottom: 5px;
+    padding-top: 5px;
+    color:rgba(128, 128, 128, 0.53);
+    text-align: solid;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.233);
+    
+ }
+ .p1{
+    color: black
+ }
+ table{
+    box-shadow: 5px 10px 5px rgba(0, 0, 0, 0.72);
+    /* table-layout: fixed; */
+}
+
+
+
+#titulo{
+    color: rgba(0, 0, 0, 0.392);
+    margin-bottom: 25px;
+    box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.719);
+}
+#titulo-container{
+    padding-right: 30px;
+}
+#chartd{
+    width: 100%;
+    height: 500px;
+}
+/* Estilos para el tooltip */
+.evento-tooltip {
+    position: fixed;
+    background-color: black;
+    color: white;
+    border: 3px solid rgb(0, 0, 0);
+    padding: 5px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    display: none;
+    z-index: 9999;
+    font-family:Verdana, Geneva, Tahoma, sans-serif;
+    border-radius: 7px;
+    max-width: 200px;
+    opacity: 0.9;
+}
+
+
+/*HEADER SUPERIOR*/
+
+.header__superior{
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+}
+
+.logo img{
+    width: 250px;
+}
+
+.search input{
+    width: 300px;
+    padding: 10px;
+}
+
+/*BARRA MENU*/
+
+.container__menu{
+    width: 100%;
+    height: 70px;
+    background: #023877;
+    /* padding: 0px 20px; */
+}
+
+.menu{
+    max-width: 1200px;
+    /* margin: auto; */
+    height: 100%;
+}
+
+nav{
+    height: 100%;
+}
+
+nav > ul{
+    height: 100%;
+    display: flex;
+}
+
+nav ul li{
+    height: 100%;
+    list-style: none;
+    position: relative;
+}
+
+nav > ul > li:first-child > a{
+    background-image: url();
+    background-size: 24px;
+    background-repeat: no-repeat;
+    background-position: center center;
+    padding: 20px 40px;
+}
+
+nav > ul > li:first-child:hover > a{
+    background-image: url();
+    background-size: 24px;
+    background-repeat: no-repeat;
+    background-position: center center;
+}
+
+nav > ul > li > a{
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding: 14px;
+    color: white;
+    text-transform: uppercase;
+    font-size: 14px;
+    transition: all 300ms ease;
+}
+
+nav > ul > li > a:hover{
+    transform: scale(1.1);
+    background: #0074C7;
+    box-shadow: 0px 0px 10px 0px rgba(0,0,0,0.5);
+}
+
+#selected{
+    transform: scale(1.1);
+    background-color: #0074C7;
+    background-color: black;
+    box-shadow: 0px 0px 10px 0px rgba(0,0,0,0.5);
+    transform: scale(1);
+    padding: 0;
+}
+#tabla thead th{
+    vertical-align: middle;
+}
+#tabla tbody td{
+    vertical-align: middle;
+}
+.p-1{
+    max-width: 200px;
+    white-space: normal; /* Permitir que el texto se divida en múltiples líneas */
+    word-wrap: break-word; /* Dividir palabras largas si es necesario para ajustarse al ancho máximo */
+   
+}
+/* JUSTIFICA EL CONTENIDO DEL NÚMERO DE COLUMNA QUE SE LE PASA */
+/* td:nth-child(2) {
+    text-align: justify;
+  } */
+
+
+/*SUBMENU*/
+
+nav ul li ul{
+    width: 200px;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    position: absolute;
+    top: 90px;
+    left: -5px;
+    padding: 14px 0px;
+    visibility: hidden;
+    opacity: 0;
+    box-shadow: 0px 0px 10px 0px rgba(0,0,0,0.5);
+    z-index: 10;
+    transition: all 300ms ease;
+}
+
+nav ul li:hover ul{
+    visibility: visible;
+    opacity: 1;
+    top: 70px;
+}
+
+nav ul li ul:before{
+    content: '';
+    width: 0;
+    height: 0;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-bottom: 12px solid white;
+    position: absolute;
+    top: -12px;
+    left: 20px;
+}
+
+nav ul li ul li a{
+    display: block;
+    color: #0099E9;
+    padding: 6px;
+    padding-left: 14px;
+    margin-top: 10px;
+    font-size: 14px;
+    text-transform: uppercase;
+    transition: all 300ms ease;
+}
+
+nav ul li ul li a:hover{
+    background: #0074C7;
+    color: #fff;
+    transform: scale(1.2);
+    padding-left: 30px;
+    font-size: 14px;
+    box-shadow: 0px 0px 10px 0px rgba(0,0,0,0.5);
+}
+
+
+/*ARTICULO*/
+
+main{
+    
+    background: #f0f0f0;
+    padding: 20px 20px;
+    margin-top: 70px;
+    min-height: 1000px;
+}
+
+article{
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 40px;
+    background: #fff;
+}
+
+article p{
+    margin-top: 20px;
+    font-size: 18px;
+    font-weight: 300;
+}
+#tabla {
+    text-align: center;
+    
+  }
+ 
+  #chartdiv {
+    width: 100%;
+    
+    margin: 0 auto;
+    max-height: 400px;
+  }
+  #myChart {
+    width: 100%;
+    
+    margin: 0 auto;
+    max-height: 400px;
+  }
+  .card-body {
+    height: 100%;
+  }
+  .id_columna{
+    max-width: 40px;
+  }
+  .id_acciones{
+    max-width: 74px;
+  }
+  .buscador_columna{
+    max-width: 80%;
+  }
+  
+/*ELEMENTOS RESPONSIVOS*/
+
+.icon__menu{
+    font-size: 26px;
+    color: white;
+    cursor: pointer;
+    width: 26px;
+    height: 100%;
+    display: none;
+    align-items: center;
+}
+
+#label__check{
+    width: 26px;
+    height: 100%;
+    display: none;
+}
+
+#check__menu{
+    display: none;
+}
+
+#menu {
+    position: fixed;
+    top: 0;
+    z-index: 1000;
+    
+}
+
+/* Estilo para el contenedor de la tabla */
+.table-container {
+    max-width: 100%; /* Tamaño máximo para el contenedor */
+    overflow-x: auto; /* Habilitar desplazamiento horizontal si es necesario */
+}
+
+/* Estilo para la tabla */
+.table {
+    min-width: 100%; /* Asegurar que la tabla ocupe el ancho completo del contenedor */
+}
+
+.tarea-boton {
+    text-align: left;
+    width: 100%; /* Para que ocupe el ancho del contenedor */
+}
+
+/* COLUMNAS ID Y ACCIONES (ANCHO) + BUSCADOR (ID) */
+.col-id {
+    max-width: 30px;
+    /* width: 10px; */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    position: relative;
+  }
+.ID {
+  width: 90%;
+}
+  .col-acciones {
+    max-width: 100px;
+    
+  }
+
+
+@media screen and (min-width: 301px) and (max-width: 400px) {
+    .achicarFontSize {
+        font-size: 13px;
+    }
+}
+@media screen and (max-width: 720px){
+    /* si lo pongo anda bien para usuarios sin privilegio pero anda mal para usuarios con privilegios  */
+    /* 
+    .search input{
+        display: none;
+    */
+    
+    .header__superior{
+        padding: 10px;
+    }
+
+    .logo img{
+        width: 200px;
+    }
+
+    nav > ul{
+        flex-direction:column;
+        background-color: #023877;
+        position: fixed;
+        left: 0;
+        top: 50px;
+        width: 100%;
+        height: 0px;
+        transition: all 300ms ease;
+        z-index: 1500;
+        opacity: 0;
+        visibility: hidden;
+    }
+    
+    
+    nav > ul > li > a:hover{
+        transform: scale(1);
+    }
+
+    nav ul li ul{
+        left: 90px;
+    }
+
+    nav > ul > li:hover ul{
+        top: 50px;
+    }
+
+    nav > ul > li:first-child a{
+        background-position: 20px;
+    }
+
+    #label__check{
+        display: block;
+    }
+
+    .icon__menu{
+        display: flex;
+    }
+
+    #check__menu:checked ~ nav > ul{
+        height: 400px;
+        visibility: visible;
+        opacity: 1;
+    }
+
+    /* Para que no sea tan grande el menu desplegable cuando tenga pocas opciones como cuando es un operario */
+    #operario > li{ 
+        height: 70px;
+        list-style: none;
+        position: relative;
+    }
+    
+    #check__menu:checked ~ nav > ul#operario {
+        height: 200px; /* Altura específica para operarios */
+    }
+
+    
+
+}
+.bg-vino {
+    background-color: #800020; /* Código hexadecimal para el color vino */
+    /* También puedes definir otros estilos según sea necesario */
+}
+.oculto{
+    display: none;
+}
+.containerFormulario{
+    margin-left: 0;
+    padding-left: 0;
+    }
+    .row {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-end;
+  width: 100%;
+}
+ul{
+    padding-left:0;
+  }

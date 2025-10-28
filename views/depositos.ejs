@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DEPÓSITOS</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/1.10.20/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+    <link href="https://unpkg.com/boxicons@2.0.7/css/boxicons.min.css" rel="stylesheet" />
+    <!-- Agrega el CSS de Select2 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/@ttskch/select2-bootstrap4-theme@1.5.2/dist/select2-bootstrap4.min.css"
+        rel="stylesheet">
+
+    <style>
+        #tablaDepositos tbody tr {
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        
+#tablaDepositos tbody tr:hover {
+  background-color: #e6f7ff;
+  /* transform: scale(1.01);  <-- quitá esto */
+  box-shadow: 0 6px 14px rgba(0,0,0,0.12); /* efecto visual */
+  position: relative; /* por si acaso */
+  z-index: 1;
+}
+        #tablaDepositos td,
+        #tablaDepositos th {
+            text-align: center;
+            vertical-align: middle;
+        }
+    </style>
+    <%- include('partes/header.ejs') %>
+</head>
+
+<body>
+    <div id="menu"><%- include('partes/navegacion.ejs') %></div>
+
+    <main id="mainEstadistica">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <div class="card h-100"></div>
+                    <div id="titulo-container" style="padding-top: 5px; padding-right: 0px">
+                        <div id="titulo" style="color: black">
+                            DETALLE DE CARGA EN DEPÓSITO
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón para abrir el modal -->
+            <button type="button" class="btn btn-outline-primary mt-4" data-bs-toggle="modal"
+                data-bs-target="#modalAgregarCarga" title="Agregar nueva carga">
+                <i class="bx bxs-plus-circle bx-md"></i>
+            </button>
+
+            <%- include('partes/modalAgregarCarga.ejs') %>
+
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="d-flex mb-3">
+                            <div class="mr-auto">
+                                <select name="deposito" id="filterSelect" class="form-control form-control-sm">
+                                    <% if (gestor){%>
+                                        <% depositos.forEach(function(deposito) { %>
+                                            <option value="<%= deposito.id %>">
+                                                <%= deposito.nombre %>
+                                            </option>
+                                            <% }); %>
+                                                <%} else {%>
+                                                    <option value="<%= idDeposito %>">
+                                                        <%= nombreDeposito %>
+                                                    </option>
+                                                    <% } %>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="tablaDepositos" class="table table-striped table-bordered table-hover">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th>CLIENTE</th>
+                                        <th>PROVEEDOR</th>
+                                        <th>CANTIDAD</th> <!-- ✅ Cambiado -->
+                                        <th>REMITO</th>
+                                        <th>VALOR DECLARADO</th>
+                                        <th>DESTINO</th>
+                                        <th style="width: 100px; white-space: nowrap">PRIORIDAD</th>
+                                        <th>FECHA</th>
+                                        <th>OBSERVACIÓN</th>
+                                        <th>ACCIONES</th>
+                                    </tr>
+                                    <tr>
+                                        <th><input type="text" class="form-control form-control-sm"
+                                                placeholder="Buscar cliente" /></th>
+                                        <th><input type="text" class="form-control form-control-sm"
+                                                placeholder="Buscar proveedor" /></th>
+                                        <th><input type="text" class="form-control form-control-sm"
+                                                placeholder="Buscar cantidad/unidad" /></th>
+                                        <th><input type="text" class="form-control form-control-sm"
+                                                placeholder="Buscar remito" /></th>
+                                        <th><input type="text" class="form-control form-control-sm"
+                                                placeholder="Buscar valor" /></th>
+                                        <th><input type="text" class="form-control form-control-sm"
+                                                placeholder="Buscar destino" /></th>
+                                        <th><input type="text" class="form-control form-control-sm"
+                                                placeholder="Buscar prioridad" /></th>
+                                        <th><input type="text" class="form-control form-control-sm"
+                                                placeholder="Buscar fecha" /></th>
+                                        <th><input type="text" class="form-control form-control-sm"
+                                                placeholder="Buscar observación" /></th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <!-- Las filas se cargarán dinámicamente para rellenar el cuerpo de la tabla-->
+
+                                    <!-- Contenedor de modales -->
+                                    <div id="modalContainer"></div>
+
+                                    <!-- MODAL EDITAR CARGA -->
+                                    <div class="modal fade custom-modal" id="modalEditarCarga" tabindex="-1"
+                                        aria-labelledby="modalEditarCargaLabel" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <form action="/update" method="post">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Editar Carga</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                            aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <input type="hidden" id="edit-id" name="id" />
+                                                        <div class="mb-2">
+                                                            <div class="d-flex w-100">
+                                                                <div class="d-flex flex-column me-3 w-50">
+                                                                    <label class="form-label">Proveedor</label>
+                                                                    <select class="form-select w-100"
+                                                                        id="edit-proveedor" name="proveedor" required>
+                                                                        <option value="">Seleccione un proveedor
+                                                                        </option>
+                                                                        <% clientes.forEach(cliente=> { %>
+                                                                            <option value="<%= cliente.numclie %>">
+                                                                                <%= cliente.nomclie %>
+                                                                            </option>
+                                                                            <% }); %>
+                                                                    </select>
+                                                                </div>
+                                                                <div class="d-flex flex-column w-50">
+                                                                    <label class="form-label">Cliente</label>
+                                                                    <select class="form-select w-100" id="edit-nombre"
+                                                                        name="nombre" required>
+                                                                        <option value="">Seleccione un cliente</option>
+                                                                        <% clientes.forEach(cliente=> { %>
+                                                                            <option value="<%= cliente.numclie %>">
+                                                                                <%= cliente.nomclie %>
+                                                                            </option>
+                                                                            <% }); %>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+
+                                                        </div>
+                                                        <div class="d-flex w-100">
+                                                            <div class="d-flex flex-column me-3 w-50">
+                                                                <label class="form-label">Unidad</label>
+                                                                <select class="form-control w-100" id="edit-unidad"
+                                                                    name="unidad">
+                                                                    <option value="bultos">Bultos</option>
+                                                                    <option value="palets">Palets</option>
+                                                                </select>
+                                                            </div>
+                                                            <div class="d-flex flex-column w-50">
+                                                                <label class="form-label">Cantidad</label>
+                                                                <input type="number" class="form-control w-100"
+                                                                    id="edit-cantidad" name="cantidad" />
+                                                            </div>
+                                                        </div>
+                                                        <div class="mb-3 mt-2">
+                                                            <label class="form-label">Remito</label>
+                                                            <input type="text" class="form-control" id="edit-remito"
+                                                                name="remito" />
+                                                        </div>
+                                                        <div class="mb-3 mt-2">
+                                                            <label class="form-label">Valor Declarado</label>
+                                                            <input type="text" class="form-control" id="edit-valor"
+                                                                name="valor" />
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                            <input type="hidden" class="form-control"
+                                                                id="edit-prioridad" name="prioridad" />
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Fecha</label>
+                                                            <input type="datetime-local" class="form-control"
+                                                                id="edit-fecha" name="fecha" />
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Observación</label>
+                                                            <textarea class="form-control" id="edit-observacion"
+                                                                name="observacion"></textarea>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary"
+                                                            data-bs-dismiss="modal">
+                                                            Cancelar
+                                                        </button>
+                                                        <button type="submit" class="btn btn-primary">
+                                                            Guardar cambios
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+
+    <!-- Bootstrap JS y Popper.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+    <script src="https://cdn.datatables.net/plug-ins/1.13.4/sorting/datetime-moment.js"></script>
+
+    <!-- Modificar tabla de depósitos -->
+    <script>
+        $(document).ready(function () {
+            // Registrar el formato de fecha en DataTables
+            $.fn.dataTable.moment("DD/MM/YYYY HH:mm");
+            var table = $("#tablaDepositos").DataTable({
+                language: {
+                    decimal: ",",
+                    emptyTable: "No hay datos disponibles en la tabla",
+                    info: "Mostrando _START_ a _END_ de _TOTAL_ entradas",
+                    infoEmpty: "Mostrando 0 a 0 de 0 entradas",
+                    infoFiltered: "(filtrado de _MAX_ entradas totales)",
+                    lengthMenu: "Mostrar _MENU_ entradas",
+                    loadingRecords: "Cargando...",
+                    processing: "Procesando...",
+                    search: "Buscar:",
+                    zeroRecords: "No se encontraron registros coincidentes",
+                    paginate: {
+                        first: "Primero",
+                        last: "Último",
+                        next: "Siguiente",
+                        previous: "Anterior",
+                    },
+                },
+                orderCellsTop: true,
+                fixedHeader: true,
+                bSortCellsTop: true,
+                columnDefs: [
+                    { type: "datetime-moment", targets: 8 }, // Asegúrate de poner el índice correcto de la columna fecha
+                ],
+            });
+
+            $("#tablaDepositos thead input").on("keyup change", function () {
+                let columnIndex = $(this).closest("th").index();
+                table.column(columnIndex).search(this.value).draw();
+            });
+
+            function loadTableData(depositoId) {
+                $.ajax({
+                    url: `/api/cargas?depositoId=${depositoId}`,
+                    method: "GET",
+                    success: function (data) {
+                        table.clear();
+                        let modalContainer = $("#modalContainer");
+                        modalContainer.empty();
+
+                        if (data.length > 0) {
+                            data.forEach((carga) => {
+                                let modalId = `eliminarCarga-${carga.id}`;
+                                let fechaFormateada = moment(
+                                    carga.fecha,
+                                    "YYYY-MM-DD HH:mm:ss"
+                                ).format("DD/MM/YYYY HH:mm");
+
+                                // Botón de prioridad dinámico
+                                let prioridadBtn = `
+  <% if (gestor) { %>
+    <button class="btn btn-sm toggle-prioridad"
+      data-id="${carga.id}" 
+      data-prioridad="${carga.prioridad}"
+      style="background-color: ${carga.prioridad === 1 ? "green" : "gray"
+                                    }; color: white;">
+      ${carga.prioridad === 1 ? "Prioridad" : "No Prioritario"}
+    </button>
+  <% } else { %>
+    <button class="btn btn-sm"
+      disabled
+      title="Solo un gestor puede cambiar la prioridad"
+      style="background-color: ${carga.prioridad === 1 ? "green" : "gray"
+                                    }; color: white; cursor:not-allowed;">
+      ${carga.prioridad === 1 ? "Prioridad" : "No Prioritario"}
+    </button>
+  <% } %>
+`;
+
+                                table.row.add([
+                                    carga.nomclie,
+                                    carga.nomprov,
+                                    `${carga.cantidad} ${carga.unidad}`, // ✅ Combinado en una sola columna
+                                    carga.remito,
+                                    `$${Number(carga.valordeclarado).toLocaleString('es-AR')}`,
+                                    carga.loccliente,
+                                    prioridadBtn, // Reemplazamos el texto por el botón
+                                    fechaFormateada,
+                                    carga.observacion || "",
+
+                                    `<div class="btn-group">
+  <button type="button" class="btn btn-outline-dark dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+    <i class='bx bx-dots-horizontal-rounded'></i>
+  </button>
+  <ul class="dropdown-menu">
+    <li>
+      <a class="dropdown-item d-flex align-items-center text-dark btn-editar"
+         href="#"
+         data-bs-toggle="modal"
+         data-bs-target="#modalEditarCarga"
+         data-id="${carga.id}"
+         data-nombre="${carga.idcliente}" 
+         data-proveedor="${carga.idproveedor}" 
+         data-fecha="${carga.fecha}" 
+         data-cantidad="${carga.cantidad}" 
+         data-unidad="${carga.unidad}"
+         data-remito="${carga.remito}" 
+         data-valor="${carga.valordeclarado}"
+         data-observacion="${carga.observacion || ""}"
+         data-destino="${carga.loccliente}"
+         data-prioridad="${carga.prioridad}">
+        <i class='bx bx-edit me-2' style="color:#6c757d"></i> Editar
+      </a>
+    </li>
+    <li>
+      <a class="dropdown-item d-flex align-items-center text-danger"
+         href="#"
+         data-bs-toggle="modal"
+         data-bs-target="#eliminarCarga-${carga.id}"
+         data-id="${carga.id}" 
+         data-nombre="${carga.nomclie}">
+        <i class='bx bxs-trash me-2'></i> Eliminar
+      </a>
+    </li>
+  </ul>
+</div>`,
+                                ]);
+
+                                modalContainer.append(`
+                            <div class="modal fade" id="${modalId}" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="centrado text-center">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">¿Estás seguro que deseas eliminar esta carga?</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <i class='bx bx-info-circle' style="font-size: 5rem; color:red"></i>
+                                                <h3>CLIENTE: ${carga.nomclie}</h3>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <form action="/carga/delete" method="post">
+                                                <input id="id" name="id" value="${carga.id}" hidden>
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                <button type="submit" class="btn btn-outline-danger">Eliminar</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `);
+                            });
+                        }
+
+                        table.draw();
+                    },
+                    error: function () {
+                        alert("Error al cargar los datos.");
+                    },
+                });
+            }
+
+            loadTableData($("#filterSelect").val());
+
+            $("#filterSelect").on("change", function () {
+                loadTableData($(this).val());
+            });
+
+            $(document).on("click", ".btn-editar", function () {
+                let id = $(this).data("id");
+                let proveedor = $(this).data("proveedor");
+                let nombre = $(this).data("nombre");
+                let cantidad = $(this).data("cantidad");
+                let unidad = $(this).data("unidad");
+                let remito = $(this).data("remito");
+                let valor = $(this).data("valor");
+                let destino = $(this).data("destino");
+                let prioridad = $(this).data("prioridad");
+                let fecha = $(this).data("fecha");
+                let observacion = $(this).data("observacion") || "";
+
+
+                let fechaFormateada = fecha.replace(" ", "T").slice(0, 16);
+
+                $("#edit-id").val(id);
+                $("#edit-proveedor").val(proveedor).trigger("change");
+                $("#edit-nombre").val(nombre).trigger("change");
+                $("#edit-cantidad").val(cantidad);
+                $("#edit-unidad").val(unidad);
+                $("#edit-remito").val(remito);
+                $("#edit-valor").val(valor);
+                $("#edit-destino").val(destino);
+                $("#edit-prioridad").val(prioridad);
+                $("#edit-fecha").val(fechaFormateada);
+                $("#edit-observacion").val(observacion);
+            });
+
+            // **Evento para cambiar la prioridad**
+            $(document).on("click", ".toggle-prioridad", function () {
+                let button = $(this);
+                let cargaId = button.data("id");
+                let nuevaPrioridad = button.data("prioridad") === 1 ? 0 : 1;
+
+                $.ajax({
+                    url: "/api/carga/update-prioridad",
+                    method: "POST",
+                    contentType: "application/json",
+                    data: JSON.stringify({ id: cargaId, prioridad: nuevaPrioridad }),
+                    success: function () {
+                        button.data("prioridad", nuevaPrioridad);
+                        button.text(
+                            nuevaPrioridad === 1 ? "Prioridad" : "No Prioritario"
+                        );
+                        button.css(
+                            "background-color",
+                            nuevaPrioridad === 1 ? "green" : "gray"
+                        );
+                    },
+                    error: function () {
+                        alert("Error al actualizar la prioridad.");
+                    },
+                });
+            });
+        });
+    </script>
+
+    <!-- Script para abrir el modal automáticamente si se pasa el parámetro 'openModal' -->
+    <script>
+        // Verificar si el parámetro 'openModal' está presente en la URL
+        const params = new URLSearchParams(window.location.search);
+        if (params.has("openModal") && params.get("openModal") === "true") {
+            // Esperar un momento para asegurar que el modal esté completamente cargado
+            window.addEventListener("load", function () {
+                const modal = new bootstrap.Modal(
+                    document.getElementById("modalAgregarCarga")
+                );
+                modal.show(); // Abre el modal automáticamente
+            });
+        }
+    </script>
+
+    <!-- Script para inicializar Select2 en los campos del modal -->
+    <script>
+        function normalize(str) {
+            return str ? str.toLowerCase().replace(/\s|-/g, '') : '';
+        }
+
+        function customMatcher(params, data) {
+            if ($.trim(params.term) === '') return data;
+
+            const term = normalize(params.term);
+            const text = normalize(data.text);
+            const extra = normalize(data.element ? data.element.getAttribute('data-extra') : '');
+
+            if (text.includes(term) || extra.includes(term)) {
+                return data;
+            }
+            return null;
+        }
+
+        $(document).ready(function () {
+            // Inicializa Select2 con búsqueda por nombre y CUIL en modal Agregar Carga
+            $('#clienteOrigen, #clienteDestino').select2({
+                theme: 'bootstrap4',
+                matcher: customMatcher,
+                placeholder: "Seleccione",
+                allowClear: true,
+                width: '100%',
+                dropdownParent: $('#modalAgregarCarga')
+            });
+
+            // Select2 para modal Editar (sin matcher)
+            $('#edit-proveedor, #edit-nombre').select2({
+                theme: 'bootstrap4',
+                placeholder: "Seleccione",
+                allowClear: true,
+                width: '100%',
+                dropdownParent: $('#modalEditarCarga')
+            });
+        });
+    </script>
+
+    <!-- Script para obtener la localidad del cliente seleccionado -->
+    <script>
+        $('#clienteDestino').on('select2:select', function (e) {
+            const clienteId = e.params.data.id;
+
+            $.ajax({
+                url: `/api/destinoCliente/${clienteId}`,
+                method: 'GET',
+                success: function (data) {
+                    $('input[name="destino"]').val(data.locclie || '');
+                },
+                error: function () {
+                    alert('No se pudo obtener la localidad del cliente');
+                    $('input[name="destino"]').val('');
+                }
+            });
+        });
+
+    </script>
+
+    <script>
+document.addEventListener("DOMContentLoaded", function () {
+  const modalEl = document.getElementById('modalAgregarCarga');
+  const frmCarga = document.getElementById('formAgregarCarga');
+  const frmCliente = document.getElementById('formAgregarCliente');
+  const btnAgregarCliente = document.getElementById('btnAgregarCliente');
+  const btnVolverCarga = document.getElementById('btnVolverCarga');
+
+  // 1) Inicializar Select2 dentro del modal (para que el dropdown aparezca arriba del modal)
+  $('.select-buscador').select2({
+    width: '100%',
+    dropdownParent: $('#modalAgregarCarga')
+  });
+
+  // Helpers
+  function focusFirstEditable(container) {
+    if (!container) return;
+    // 1) Si hay Select2 visible, abrimos el primero (ej: clienteOrigen)
+    const firstSelect2 = container.querySelector('.select-buscador');
+    if (firstSelect2) {
+      // Abrimos el select2 del primero
+      const $s = $(firstSelect2);
+      // Un "tick" para asegurar que está visible
+      setTimeout(() => $s.select2('open'), 0);
+      return;
+    }
+    // 2) Si no hay select2, enfocamos el primer campo editable visible
+    const el = container.querySelector(
+      'input:not([type=hidden]):not([disabled]):not([readonly]), ' +
+      'textarea:not([disabled]):not([readonly]), ' +
+      'select:not([disabled])'
+    );
+    if (el) {
+      requestAnimationFrame(() => {
+        el.focus();
+        if (typeof el.select === 'function') el.select();
+      });
+    }
+  }
+
+  // 2) Al mostrar el modal -> enfocar primer campo del bloque visible
+  modalEl.addEventListener('shown.bs.modal', function () {
+    // Por defecto mostramos CARGA (si venía oculto el de cliente)
+    if (frmCliente && !frmCliente.classList.contains('d-none')) {
+      focusFirstEditable(frmCliente);
+    } else {
+      focusFirstEditable(frmCarga);
+    }
+  });
+
+  // 3) Botón "Agregar Cliente" -> cambiar de vista y enfocar "Nombre"
+  if (btnAgregarCliente) {
+    btnAgregarCliente.addEventListener('click', () => {
+      frmCarga.classList.add('d-none');
+      frmCliente.classList.remove('d-none');
+
+      // Enfocar el "Nombre del Cliente"
+      const nombre = frmCliente.querySelector('input[name="nomclie"]');
+      setTimeout(() => {
+        if (nombre) {
+          nombre.focus();
+          nombre.select && nombre.select();
+        } else {
+          focusFirstEditable(frmCliente);
+        }
+      }, 0);
+    });
+  }
+
+  // 4) Botón "Volver a Carga" -> volver y enfocar el primer Select2 (clienteOrigen)
+  if (btnVolverCarga) {
+    btnVolverCarga.addEventListener('click', () => {
+      frmCliente.classList.add('d-none');
+      frmCarga.classList.remove('d-none');
+      // Abrir select2 del clienteOrigen si existe; si no, enfocar el primero
+      const origen = $('#clienteOrigen');
+      setTimeout(() => {
+        if (origen.length) {
+          origen.select2('open');
+        } else {
+          focusFirstEditable(frmCarga);
+        }
+      }, 0);
+    });
+  }
+});
+</script>
+
+
+</body>
+
+</html>
